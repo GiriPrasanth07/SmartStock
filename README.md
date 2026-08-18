@@ -1,82 +1,324 @@
-# SmartStock — Smart Inventory Management & Demand Forecasting System
+# 📦 SmartStock — Intelligent Inventory Management System
 
-SmartStock is a full-stack smart inventory management system designed to help businesses monitor stock, analyze demand, identify inventory risks, manage suppliers, and make intelligent replenishment decisions.
+**SmartStock** is a full-stack **Smart Inventory Demand Management System** built with **Java Spring Boot, React.js, MySQL, and REST APIs**.
 
-Unlike a basic inventory CRUD application, SmartStock combines inventory management with **demand analytics, stock alerts, supplier-aware replenishment, inventory intelligence, and financial insights**.
+Unlike a traditional inventory CRUD application, SmartStock combines **real-time stock tracking, demand analysis, inventory alerts, supplier management, and demand-aware smart replenishment recommendations** to help businesses make better inventory decisions.
 
-## 🚀 Key Features
+---
 
-### 📦 Product Management
+## 🚀 Project Overview
 
-* Add, update, view, and delete products
-* SKU-based product identification
-* Track product price and available quantity
-* Configure reorder levels and low-stock thresholds
-* Configure safety stock, minimum order quantity, maximum stock level, and lead time
-* Associate products with suppliers
+Managing inventory manually can lead to:
 
-### 🔄 Stock Movement Management
+* Overstocking
+* Stockouts
+* Delayed replenishment
+* Poor demand planning
+* Inefficient supplier management
+* Excess inventory holding costs
 
-* Record purchases and sales
-* Automatically update inventory quantities
-* Track movement date and notes
-* Maintain inventory transaction history
-* Prevent invalid stock operations through backend validation
+SmartStock addresses these problems by analyzing **current stock, historical sales, demand velocity, safety stock, reorder levels, supplier lead time, minimum order quantity, and maximum stock limits**.
 
-### ⚠️ Inventory Alerts
+The system converts this information into actionable inventory recommendations.
 
-SmartStock continuously evaluates inventory conditions and identifies:
+### Core Idea
 
+> **Track inventory → Analyze demand → Detect risk → Calculate replenishment → Recommend the right order quantity**
+
+---
+
+## ✨ Key Features
+
+### 📊 1. Real-Time Inventory Dashboard
+
+Provides an overall view of the inventory system.
+
+* Total products
+* Total stock units
+* Low-stock products
 * Out-of-stock products
-* Critical stock levels
-* High-risk inventory
-* Products approaching reorder levels
-* Healthy stock conditions
+* Inventory health
+* Demand forecast
+* Recent stock movements
 
-### 📊 Demand Analytics & Forecasting
+The dashboard provides a quick understanding of the current inventory situation.
 
-The system analyzes historical sales data to calculate:
+---
 
+### 📦 2. Product Management
+
+Manage complete product information including:
+
+* Product name
+* SKU
+* Description
+* Price
+* Current quantity
+* Reorder level
+* Safety stock
+* Lead time
+* Minimum Order Quantity (MOQ)
+* Maximum stock level
+* Supplier association
+
+Supports:
+
+* Add product
+* Update product
+* Delete product
+* View products
+
+---
+
+### 🔄 3. Stock Movement Management
+
+Track inventory transactions through:
+
+* PURCHASE
+* SALE
+
+Whenever a stock movement is recorded, the product inventory is automatically updated.
+
+The system also validates sales so that inventory cannot become negative.
+
+For example:
+
+```text
+Current Stock = 19
+
+Sale Requested = 25
+
+Allowed Sale = 19
+Remaining Stock = 0
+```
+
+This prevents invalid inventory states.
+
+---
+
+### ⚠️ 4. Intelligent Inventory Alerts
+
+SmartStock continuously evaluates inventory health.
+
+The system identifies conditions such as:
+
+* OUT OF STOCK
+* REORDER REQUIRED
+* MONITOR
+* STOCK HEALTHY
+
+Alerts are calculated using inventory planning parameters and demand-based calculations instead of relying only on a fixed stock threshold.
+
+---
+
+### 📈 5. Demand Analytics
+
+SmartStock analyzes historical sales to estimate demand.
+
+It calculates:
+
+* Average Daily Demand
+* 7-Day Forecast
+* 30-Day Forecast
+* 90-Day Forecast
+
+Example:
+
+```text
+Average Daily Demand = 3.03 units/day
+
+7-Day Forecast  ≈ 22 units
+30-Day Forecast ≈ 91 units
+90-Day Forecast ≈ 273 units
+```
+
+This helps businesses understand expected future inventory requirements.
+
+---
+
+### 🧠 6. Smart Replenishment Engine
+
+One of the major features of SmartStock is its **demand-aware replenishment engine**.
+
+The system considers:
+
+* Current stock
 * Average daily demand
-* 7-day demand forecast
-* 30-day demand forecast
-* 90-day demand forecast
-* Product-level demand trends
-
-### 🤖 Smart Replenishment
-
-SmartStock recommends how much inventory should be ordered based on:
-
-* Historical demand
 * Supplier lead time
-* Lead-time demand
 * Safety stock
 * Reorder level
-* Target stock level
-* Minimum order quantity
-* Maximum stock level
-* Current inventory
+* Minimum Order Quantity
+* Maximum Stock Level
 
-The system also provides understandable inventory status such as:
+### Calculation
 
-`OUT OF STOCK` → `REORDER REQUIRED` → `MONITOR` → `STOCK HEALTHY`
+#### Step 1 — Lead Time Demand
 
-### 🏭 Supplier Management
+```text
+Lead Time Demand =
+Average Daily Demand × Lead Time Days
+```
 
-* Add and manage suppliers
-* Store supplier contact information
-* Track supplier lead time
-* Activate/deactivate suppliers
-* Link suppliers with products
-* Use supplier lead time in replenishment calculations
+#### Step 2 — Demand-Based Reorder Point
 
-### 💰 Inventory Financial Insights
+```text
+Demand-Based ROP =
+Lead Time Demand + Safety Stock
+```
 
-SmartStock provides inventory value and financial information based on product price and current stock levels, helping users understand the financial value of their inventory.
+#### Step 3 — Effective Reorder Point
 
-### 🧠 Inventory Intelligence
+```text
+Effective ROP =
+Max(Reorder Level, Demand-Based ROP)
+```
 
-The project includes an inventory intelligence layer that combines inventory, demand, and replenishment information to provide actionable insights rather than simply displaying raw database data.
+#### Step 4 — Target Stock
+
+```text
+Target Stock =
+Effective ROP + Safety Stock
+```
+
+#### Step 5 — Initial Recommended Order
+
+```text
+Initial Order =
+Target Stock − Current Stock
+```
+
+The final recommendation is then adjusted according to **MOQ and maximum stock constraints**.
+
+---
+
+### 💡 Example Smart Recommendation
+
+Suppose:
+
+```text
+Current Stock        = 22
+Average Daily Demand = 3.03
+Lead Time            = 7 days
+Safety Stock         = 10
+Reorder Level        = 20
+MOQ                  = 20
+Maximum Stock        = 100
+```
+
+Then:
+
+```text
+Lead Time Demand
+= 3.03 × 7
+= 21.23
+```
+
+```text
+Demand-Based ROP
+= 21.23 + 10
+= 31.23
+```
+
+```text
+Effective ROP
+= max(20, 31.23)
+= 31.23
+```
+
+```text
+Target Stock
+≈ 42
+```
+
+```text
+Initial Order
+= 42 − 22
+= 20
+```
+
+Since the supplier MOQ is also 20:
+
+```text
+Recommended Order = 20 units
+```
+
+This demonstrates how SmartStock produces a recommendation using multiple business constraints instead of simply saying:
+
+> "Stock is low, order more."
+
+---
+
+### 🏢 7. Supplier Management
+
+Manage supplier information including:
+
+* Supplier name
+* Contact person
+* Email
+* Phone
+* Address
+* Lead time
+* Active/inactive status
+
+Products can be associated with suppliers so that **supplier-specific lead time** can be used during replenishment calculations.
+
+---
+
+### 💰 8. Inventory Planning
+
+SmartStock supports practical inventory planning parameters:
+
+| Parameter            | Purpose                               |
+| -------------------- | ------------------------------------- |
+| Reorder Level        | Basic inventory threshold             |
+| Safety Stock         | Extra inventory buffer                |
+| Lead Time            | Expected supplier delivery time       |
+| MOQ                  | Minimum quantity accepted by supplier |
+| Maximum Stock        | Maximum desired inventory             |
+| Average Daily Demand | Historical demand velocity            |
+
+These parameters work together to produce smarter inventory decisions.
+
+---
+
+## 🏗️ System Architecture
+
+```text
+                    ┌─────────────────────────┐
+                    │       React Frontend    │
+                    │                         │
+                    │  Dashboard              │
+                    │  Products               │
+                    │  Stock Movements        │
+                    │  Alerts                 │
+                    │  Demand Analytics       │
+                    │  Recommendations        │
+                    │  Suppliers              │
+                    └────────────┬────────────┘
+                                 │
+                              REST API
+                                 │
+                                 ▼
+                    ┌─────────────────────────┐
+                    │    Spring Boot Backend  │
+                    │                         │
+                    │ Controllers             │
+                    │ Services                │
+                    │ Repositories            │
+                    │ Business Logic           │
+                    └────────────┬────────────┘
+                                 │
+                              JPA / Hibernate
+                                 │
+                                 ▼
+                    ┌─────────────────────────┐
+                    │        MySQL DB         │
+                    │                         │
+                    │ Products                │
+                    │ Stock Movements         │
+                    │ Suppliers               │
+                    └─────────────────────────┘
+```
 
 ---
 
@@ -84,69 +326,31 @@ The project includes an inventory intelligence layer that combines inventory, de
 
 ### Backend
 
-* Java
-* Spring Boot
-* Spring Data JPA
-* Hibernate
-* Maven
-* MySQL
+* **Java**
+* **Spring Boot**
+* **Spring Data JPA**
+* **Hibernate**
+* **Maven**
+* **REST APIs**
 
 ### Frontend
 
-* React.js
-* Vite
-* JavaScript
-* HTML
-* CSS
+* **React.js**
+* **Vite**
+* **JavaScript**
+* **HTML5**
+* **CSS3**
+
+### Database
+
+* **MySQL**
 
 ### Development Tools
 
-* Visual Studio Code
-* Git
-* GitHub
-* MySQL
-
----
-
-## 🏗️ System Architecture
-
-```text
-                ┌──────────────────────────┐
-                │       React Frontend     │
-                │                          │
-                │ Dashboard                │
-                │ Products                 │
-                │ Stock Movements          │
-                │ Alerts                   │
-                │ Analytics                │
-                │ Recommendations          │
-                │ Suppliers                │
-                └────────────┬─────────────┘
-                             │
-                         REST APIs
-                             │
-                             ▼
-                ┌──────────────────────────┐
-                │    Spring Boot Backend   │
-                │                          │
-                │ Controllers              │
-                │ Services                 │
-                │ Repositories             │
-                │ Entities                 │
-                │ Exception Handling       │
-                └────────────┬─────────────┘
-                             │
-                          JPA / Hibernate
-                             │
-                             ▼
-                ┌──────────────────────────┐
-                │       MySQL Database     │
-                │                          │
-                │ Products                 │
-                │ Suppliers                │
-                │ Stock Movements          │
-                └──────────────────────────┘
-```
+* **Visual Studio Code**
+* **Git**
+* **GitHub**
+* **Postman / REST API testing**
 
 ---
 
@@ -157,84 +361,138 @@ SmartStock/
 │
 ├── smartstock/
 │   ├── src/
-│   │   ├── main/
-│   │   │   └── java/com/stocksense/smartstock/
-│   │   │       ├── controller/
-│   │   │       ├── entity/
-│   │   │       ├── exception/
-│   │   │       ├── repository/
-│   │   │       └── service/
-│   │   │
-│   │   └── test/
+│   │   └── main/
+│   │       ├── java/
+│   │       │   └── com/
+│   │       │       └── stocksense/
+│   │       │           └── smartstock/
+│   │       │               ├── controller/
+│   │       │               ├── entity/
+│   │       │               ├── repository/
+│   │       │               └── service/
+│   │       │
+│   │       └── resources/
 │   │
-│   ├── pom.xml
-│   └── mvnw
+│   └── pom.xml
 │
-├── smartstock-frontend/
-│   ├── src/
-│   ├── public/
-│   ├── package.json
-│   └── vite.config.js
-│
-└── .gitignore
+└── smartstock-frontend/
+    ├── src/
+    │   ├── App.jsx
+    │   └── ...
+    ├── package.json
+    └── vite.config.js
 ```
 
 ---
 
-## ⚙️ Backend Configuration
+## 🔌 Main REST API Endpoints
 
-The backend uses MySQL for persistent storage.
+### Products
 
-Create a database named:
+```text
+GET    /api/products
+GET    /api/products/{id}
+POST   /api/products
+PUT    /api/products/{id}
+DELETE /api/products/{id}
+```
+
+### Stock Movements
+
+```text
+GET  /api/stock-movements
+POST /api/stock-movements
+```
+
+### Analytics
+
+```text
+GET /api/analytics
+```
+
+### Inventory Alerts
+
+```text
+GET /api/alerts
+```
+
+### Recommendations
+
+```text
+GET /api/recommendations
+```
+
+### Suppliers
+
+```text
+GET    /api/suppliers
+POST   /api/suppliers
+PUT    /api/suppliers/{id}
+DELETE /api/suppliers/{id}
+```
+
+---
+
+## ⚙️ How to Run the Project
+
+### Prerequisites
+
+Make sure the following are installed:
+
+* Java JDK
+* Maven
+* Node.js
+* npm
+* MySQL
+* Git
+
+---
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/GiriPrasanth07/SmartStock.git
+cd SmartStock
+```
+
+---
+
+### 2. Configure MySQL
+
+Create the database:
 
 ```sql
 CREATE DATABASE smartstock_db;
 ```
 
-Configure your local database credentials in:
+Update the database configuration in:
 
 ```text
 smartstock/src/main/resources/application.properties
 ```
 
-Example:
+Configure:
 
 ```properties
-spring.application.name=smartstock
-
 spring.datasource.url=jdbc:mysql://localhost:3306/smartstock_db
 spring.datasource.username=root
-spring.datasource.password=YOUR_MYSQL_PASSWORD
-
-spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
-
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-spring.jpa.properties.hibernate.format_sql=true
+spring.datasource.password=YOUR_PASSWORD
 ```
-
-**Important:** The real `application.properties` file containing the local database password is intentionally excluded from this public repository through `.gitignore`.
 
 ---
 
-## ▶️ How to Run
+### 3. Start the Backend
 
-### 1. Start MySQL
+Navigate to the backend:
 
-Make sure your MySQL server is running and the `smartstock_db` database exists.
-
-### 2. Start the Spring Boot Backend
-
-Open a terminal in:
-
-```text
-SmartStock/smartstock
+```bash
+cd smartstock
 ```
 
 Run:
 
-```powershell
-.\mvnw.cmd spring-boot:run
+```bash
+mvn spring-boot:run
 ```
 
 The backend runs on:
@@ -243,27 +501,29 @@ The backend runs on:
 http://localhost:8080
 ```
 
-### 3. Start the React Frontend
+---
 
-Open another terminal in:
+### 4. Start the Frontend
 
-```text
-SmartStock/smartstock-frontend
+Open another terminal and navigate to:
+
+```bash
+cd smartstock-frontend
 ```
 
-Install dependencies if required:
+Install dependencies:
 
-```powershell
+```bash
 npm install
 ```
 
-Start the frontend:
+Start the development server:
 
-```powershell
+```bash
 npm run dev
 ```
 
-The frontend is available at:
+The frontend will normally run on:
 
 ```text
 http://localhost:5173
@@ -271,117 +531,88 @@ http://localhost:5173
 
 ---
 
-## 🔗 Main API Modules
+## 🔄 Application Workflow
 
-| Module                 | Endpoint                      |
-| ---------------------- | ----------------------------- |
-| Products               | `/api/products`               |
-| Stock Movements        | `/api/stock-movements`        |
-| Suppliers              | `/api/suppliers`              |
-| Analytics              | `/api/analytics`              |
-| Inventory Alerts       | `/api/alerts`                 |
-| Recommendations        | `/api/recommendations`        |
-| Inventory Intelligence | `/api/inventory-intelligence` |
+```text
+Add Product
+     ↓
+Assign Supplier
+     ↓
+Configure Inventory Parameters
+     ↓
+Record Purchases / Sales
+     ↓
+Inventory Automatically Updated
+     ↓
+Historical Sales Analyzed
+     ↓
+Average Demand Calculated
+     ↓
+Inventory Health Evaluated
+     ↓
+Demand-Based Reorder Point Calculated
+     ↓
+Supplier Constraints Applied
+     ↓
+Smart Replenishment Recommendation
+```
 
 ---
 
-## 🧮 Smart Replenishment Logic
+## 🧪 Validation & Testing
 
-SmartStock calculates replenishment recommendations using a combination of demand and inventory parameters.
+The system was tested against important inventory edge cases, including:
 
-Conceptually:
+* Valid product creation
+* Product update validation
+* Product deletion
+* Purchase transactions
+* Sale transactions
+* Sale quantity greater than available stock
+* Zero-stock condition
+* Prevention of negative inventory
+* Minimum quantity validation
+* Maximum stock validation
+* MOQ validation
+* Inventory alert generation
+* Demand calculation
+* Replenishment calculation
+* Supplier association
+* Supplier lead-time usage
+* Dashboard data consistency
+* Frontend-backend integration
+
+### Example
+
+If available inventory is:
 
 ```text
-Average Daily Demand
-        ↓
-Lead-Time Demand
-        ↓
-+ Safety Stock
-        ↓
-Demand-Based Reorder Point
-        ↓
-Compare with Configured Reorder Level
-        ↓
-Effective Reorder Point
-        ↓
-Calculate Target Stock
-        ↓
-Recommended Order Quantity
+Stock = 19
 ```
 
-The recommendation also respects minimum and maximum stock constraints.
-
-This makes the system more useful than a simple:
+and the user attempts:
 
 ```text
-if quantity < threshold → reorder
+Sale = 25
 ```
 
-approach.
+the system limits the transaction to the available stock rather than allowing inventory to become negative.
 
 ---
 
 ## 🎯 Real-World Use Case
 
-SmartStock can be used by:
+SmartStock can be applied to businesses such as:
 
 * Retail stores
+* Electronics stores
 * Supermarkets
 * Pharmacies
 * Warehouses
 * Small and medium-sized businesses
-* E-commerce inventory teams
-* Wholesale businesses
+* E-commerce inventory operations
 
-The system helps reduce:
-
-* Stockouts
-* Overstocking
-* Manual inventory monitoring
-* Poor replenishment decisions
-* Unnecessary inventory holding
-
----
-
-## 🔐 Security & Repository Practices
-
-Sensitive local configuration is not stored in the public repository.
-
-The project uses `.gitignore` to exclude:
-
-```text
-application.properties
-.env
-node_modules/
-dist/
-target/
-```
-
-Developers should create their own local configuration when running the project.
-
----
-
-## 📌 Project Status
-
-SmartStock currently includes:
-
-* ✅ Product Management
-* ✅ Stock Movement Management
-* ✅ Automatic Inventory Updates
-* ✅ Inventory Alerts
-* ✅ Demand Analytics
-* ✅ 7/30/90-Day Demand Forecasting
-* ✅ Smart Replenishment
-* ✅ Supplier Management
-* ✅ Supplier-Product Linking
-* ✅ Supplier-Aware Replenishment
-* ✅ Inventory Financial Insights
-* ✅ Inventory Intelligence
-* ✅ Exception Handling
-* ✅ Frontend Dashboard
-* ✅ Complete Backend REST API
-* ✅ System Testing
-* ✅ Project Validation
+The system helps reduce the risk of both **stockouts and unnecessary overstocking**.
 
 ---
 
@@ -389,31 +620,68 @@ SmartStock currently includes:
 
 Possible future improvements include:
 
-* Machine-learning-based demand forecasting
-* Authentication and role-based access control
-* Email/SMS inventory alerts
-* Advanced sales trend visualization
-* Multi-warehouse inventory management
+* Machine Learning-based demand forecasting
+* Seasonal demand analysis
+* Multi-supplier comparison
 * Purchase order generation
-* Supplier performance analytics
+* Email/SMS inventory alerts
+* Role-based authentication
+* Admin and employee dashboards
+* Advanced inventory charts
+* Profit and inventory turnover analysis
 * Cloud deployment
-* Docker-based deployment
-* Advanced business intelligence dashboards
+* Docker containerization
+* AWS deployment
+* Barcode/QR code integration
 
 ---
 
-## 👨‍💻 Author
+## 👨‍💻 Developer
 
-**GiriPrasanth07**
+**PONNAPALLI GIRI PRASANTH**
 
-Information Technology Student
+B.Tech — Information Technology
+Vishnu Institute of Technology
 
-GitHub: **https://github.com/GiriPrasanth07**
+Interested in:
+
+* Java Development
+* Backend Development
+* Full-Stack Development
+* Data Structures & Algorithms
+* Software Engineering
 
 ---
 
-## ⭐ Project Goal
+## 📌 Project Highlights
 
-SmartStock aims to transform inventory management from a **reactive stock-monitoring process** into a more **data-driven and intelligent decision-support system**.
+> **SmartStock is not just an inventory CRUD application.**
 
-It combines real-time inventory information, historical demand analysis, supplier information, and replenishment logic to help businesses make better inventory decisions.
+The project demonstrates:
+
+* Full-stack application development
+* REST API design
+* Database integration
+* Spring Boot architecture
+* JPA/Hibernate
+* React frontend development
+* Business-rule implementation
+* Inventory validation
+* Demand analysis
+* Supplier-aware calculations
+* Algorithmic replenishment recommendations
+* End-to-end frontend-backend integration
+
+---
+
+## ⭐ Why SmartStock?
+
+Traditional inventory systems often answer:
+
+> **"How much stock do I have?"**
+
+SmartStock goes further and answers:
+
+> **"How much stock do I have, how quickly am I selling it, when will I need more, and how much should I order considering demand, safety stock, supplier lead time, MOQ and maximum stock?"**
+
+That is the core intelligence behind **SmartStock**.
